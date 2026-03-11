@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEO Report – {{ data.url }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body class="report-page">
+
+  <header class="site-header">
+    <div class="container">
+      <div class="logo">
+        <a href="/" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:.4rem">
+          <span class="logo-icon">&#x1F50D;</span>
+          <span class="logo-text">SEO<strong>Audit</strong></span>
+        </a>
+      </div>
+      <nav>
+        <a href="/" class="nav-link">&#x2190; New Analysis</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="report-main">
+    <div class="container">
+
+      <!-- ── Summary bar ───────────────────────────────────────────────── -->
+      <div class="report-summary">
+        <div class="summary-url">
+          <span class="label">Analysed URL</span>
+          <a href="{{ data.url }}" target="_blank" rel="noopener noreferrer" class="summary-url-link">
+            {{ data.url }}
+          </a>
+        </div>
+        <div class="summary-meta">
+          <span class="badge">HTTP {{ data.status_code }}</span>
+          <span class="badge">{{ data.page_size_kb }} KB</span>
+          <span class="badge">{{ data.speed.load_time }}s response</span>
+        </div>
+      </div>
+
+      <!-- ── Overall score ─────────────────────────────────────────────── -->
+      <div class="score-hero">
+        <div class="score-ring-wrap">
+          <svg class="score-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="52"/>
+            <circle class="ring-fill grade-{{ data.grade }}" cx="60" cy="60" r="52"
+                    stroke-dasharray="{{ (data.overall_score / 100 * 326.7)|round(1) }} 326.7"
+                    stroke-dashoffset="81.7"/>
+          </svg>
+          <div class="ring-center">
+            <span class="ring-score">{{ data.overall_score }}</span>
+            <span class="ring-label">/ 100</span>
+            <span class="ring-grade grade-text-{{ data.grade }}">{{ data.grade }}</span>
+          </div>
+        </div>
+
+        <div class="score-breakdown">
+          <h2>Overall SEO Score</h2>
+          <p class="score-interp">
+            {% if data.overall_score >= 90 %}
+              Excellent! Your page is well-optimised for search engines.
+            {% elif data.overall_score >= 75 %}
+              Good – a few targeted improvements will push you into the top tier.
+            {% elif data.overall_score >= 60 %}
+              Fair – there are meaningful issues that, once fixed, will improve rankings.
+            {% elif data.overall_score >= 40 %}
+              Poor – significant SEO problems need attention to remain competitive.
+            {% else %}
+              Critical – fundamental SEO issues are preventing good search visibility.
+            {% endif %}
+          </p>
+
+          <div class="category-bars">
+            {% for category, score in data.category_scores.items() %}
+            <div class="cat-bar">
+              <div class="cat-bar-header">
+                <span class="cat-name">{{ category }}</span>
+                <span class="cat-score {% if score >= 80 %}score-good{% elif score >= 60 %}score-ok{% else %}score-bad{% endif %}">
+                  {{ score }}
+                </span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill {% if score >= 80 %}bar-good{% elif score >= 60 %}bar-ok{% else %}bar-bad{% endif %}"
+                     style="--pct: {{ score }}%"
+                     data-target="{{ score }}"></div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Recommendations ───────────────────────────────────────────── -->
+      {% if data.all_recommendations %}
+      <section class="report-section">
+        <h2 class="section-title">&#x1F3AF; Actionable Recommendations</h2>
+        <ol class="rec-list">
+          {% for rec in data.all_recommendations %}
+          <li>{{ rec }}</li>
+          {% endfor %}
+        </ol>
+      </section>
+      {% endif %}
+
+      <!-- ── Detailed sections ─────────────────────────────────────────── -->
+      <div class="detail-grid">
+
+        <!-- Title -->
+        <div class="detail-card {% if data.title.score >= 80 %}card-good{% elif data.title.score >= 60 %}card-ok{% else %}card-bad{% endif %}">
+          <div class="detail-card-header">
+            <span class="detail-icon">&#x1F4DD;</span>
+            <h3>Title Tag</h3>
+            <span class="detail-score">{{ data.title.score }}/100</span>
+          </div>
+          <div class="detail-body">
+            {% if data.title.title %}
+              <p class="detail-value">&ldquo;{{ data.title.title }}&rdquo;</p>
+              <p class="detail-meta">{{ data.title.length }} characters</p>
+            {% else %}
+              <p class="detail-missing">No title tag found</p>
+            {% endif %}
+            {% if data.title.issues %}
+              <ul class="issue-list">
+                {% for issue in data.title.issues %}<li>{{ issue }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Meta Description -->
+        <div class="detail-card {% if data.meta_description.score >= 80 %}card-good{% elif data.meta_description.score >= 60 %}card-ok{% else %}card-bad{% endif %}">
+          <div class="detail-card-header">
+            <span class="detail-icon">&#x1F4C4;</span>
+            <h3>Meta Description</h3>
+            <span class="detail-score">{{ data.meta_description.score }}/100</span>
+          </div>
+          <div class="detail-body">
+            {% if data.meta_description.description %}
+              <p class="detail-value">&ldquo;{{ data.meta_description.description }}&rdquo;</p>
+              <p class="detail-meta">{{ data.meta_description.length }} characters</p>
+            {% else %}
+              <p class="detail-missing">No meta description found</p>
+            {% endif %}
+            {% if data.meta_description.issues %}
+              <ul class="issue-list">
+                {% for issue in data.meta_description.issues %}<li>{{ issue }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Headings -->
+        <div class="detail-card {% if data.headings.score >= 80 %}card-good{% elif data.headings.score >= 60 %}card-ok{% else %}card-bad{% endif %}">
+          <div class="detail-card-header">
+            <span class="detail-icon">&#x1F4CA;</span>
+            <h3>Heading Structure</h3>
+            <span class="detail-score">{{ data.headings.score }}/100</span>
+          </div>
+          <div class="detail-body">
+            <div class="heading-counts">
+              {% for level in range(1, 7) %}
+              {% set count = data.headings.headings['h' ~ level]|length %}
+              <span class="h-badge {% if count > 0 %}h-badge-active{% endif %}">
+                H{{ level }}: {{ count }}
+              </span>
+              {% endfor %}
+            </div>
+            {% if data.headings.headings.h1 %}
+              <p class="detail-meta">H1: &ldquo;{{ data.headings.headings.h1[0] }}&rdquo;</p>
+            {% endif %}
+            {% if data.headings.issues %}
+              <ul class="issue-list">
+                {% for issue in data.headings.issues %}<li>{{ issue }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Images -->
+        <div class="detail-card {% if data.images.score >= 80 %}card-good{% elif data.images.score >= 60 %}card-ok{% else %}card-bad{% endif %}">
+          <div class="detail-card-header">
+            <span class="detail-icon">&#x1F5BC;</span>
+            <h3>Image Optimisation</h3>
+            <span class="detail-score">{{ data.images.score }}/100</span>
+          </div>
+          <div class="detail-body">
+            <p class="detail-meta">
+              {{ data.images.total_images }} images total &mdash;
+              {{ data.images.missing_alt }} missing alt text
+            </p>
+            {% if data.images.issues %}
+              <ul class="issue-list">
+                {% for issue in data.images.issues %}<li>{{ issue }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Links -->
+        <div class="detail-card {% if data.links.score >= 80 %}card-good{% elif data.links.score >= 60 %}card-ok{% else %}card-bad{% endif %}">
+          <div class="detail-card-header">
+            <span class="detail-icon">&#x1F517;</span>
+            <h3>Link Profile</h3>
+            <span class="detail-score">{{ data.links.score }}/100</span>
+          </div>
+          <div class="detail-body">
+            <div class="link-counts">
+              <div class="link-stat">
+                <span class="link-num">{{ data.links.internal_count }}</span>
+                <span>Internal links</span>
+              </div>
+              <div class="link-stat">
+                <span class="link-num">{{ data.links.external_count }}</span>
+                <span>External links</span>
+              </div>
+            </div>
+            {% if data.links.issues %}
+              <ul class="issue-list">
+                {% for issue in data.links.issues %}<li>{{ issue }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Page Speed -->
+        <div class="detail-card {% if data.speed.score >= 80 %}card-good{% elif data.speed.score >= 60 %}card-ok{% else %}card-bad{% endif %}">
+          <div class="detail-card-header">
+            <span class="detail-icon">&#x26A1;</span>
+            <h3>Page Speed</h3>
+            <span class="detail-score">{{ data.speed.score }}/100</span>
+          </div>
+          <div class="detail-body">
+            <p class="detail-meta">Server response: {{ data.speed.load_time }}s</p>
+            {% if data.speed.issues %}
+              <ul class="issue-list">
+                {% for issue in data.speed.issues %}<li>{{ issue }}</li>{% endfor %}
+              </ul>
+            {% else %}
+              <p class="detail-ok">&#x2713; Fast server response time</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Content / Keywords -->
+        <div class="detail-card {% if data.keywords.score >= 80 %}card-good{% elif data.keywords.score >= 60 %}card-ok{% else %}card-bad{% endif %}">
+          <div class="detail-card-header">
+            <span class="detail-icon">&#x1F4AC;</span>
+            <h3>Content Quality</h3>
+            <span class="detail-score">{{ data.keywords.score }}/100</span>
+          </div>
+          <div class="detail-body">
+            <p class="detail-meta">
+              {{ data.keywords.word_count }} words &mdash;
+              ~{{ data.keywords.reading_time_minutes }} min read
+            </p>
+            {% if data.keywords.top_keywords %}
+            <div class="keyword-table-wrap">
+              <table class="keyword-table">
+                <thead>
+                  <tr><th>Keyword</th><th>Count</th><th>Density</th></tr>
+                </thead>
+                <tbody>
+                  {% for kw, count, density in data.keywords.top_keywords[:8] %}
+                  <tr>
+                    <td>{{ kw }}</td>
+                    <td>{{ count }}</td>
+                    <td>{{ density }}%</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% endif %}
+            {% if data.keywords.issues %}
+              <ul class="issue-list">
+                {% for issue in data.keywords.issues %}<li>{{ issue }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- URL Structure -->
+        <div class="detail-card {% if data.url_structure.score >= 80 %}card-good{% elif data.url_structure.score >= 60 %}card-ok{% else %}card-bad{% endif %}">
+          <div class="detail-card-header">
+            <span class="detail-icon">&#x1F517;</span>
+            <h3>URL Structure</h3>
+            <span class="detail-score">{{ data.url_structure.score }}/100</span>
+          </div>
+          <div class="detail-body">
+            <p class="detail-meta">
+              Scheme: <strong>{{ data.url_structure.scheme }}</strong>
+            </p>
+            {% if data.url_structure.issues %}
+              <ul class="issue-list">
+                {% for issue in data.url_structure.issues %}<li>{{ issue }}</li>{% endfor %}
+              </ul>
+            {% else %}
+              <p class="detail-ok">&#x2713; URL structure looks great</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Technical SEO -->
+        <div class="detail-card {% if data.technical.score >= 80 %}card-good{% elif data.technical.score >= 60 %}card-ok{% else %}card-bad{% endif %}">
+          <div class="detail-card-header">
+            <span class="detail-icon">&#x2699;</span>
+            <h3>Technical SEO</h3>
+            <span class="detail-score">{{ data.technical.score }}/100</span>
+          </div>
+          <div class="detail-body">
+            <ul class="tech-checklist">
+              <li class="{% if data.technical.details.canonical %}check-pass{% else %}check-fail{% endif %}">
+                Canonical tag
+              </li>
+              <li class="{% if data.technical.details.viewport %}check-pass{% else %}check-fail{% endif %}">
+                Viewport meta
+              </li>
+              <li class="{% if data.technical.details.og_title %}check-pass{% else %}check-fail{% endif %}">
+                Open Graph title
+              </li>
+              <li class="{% if data.technical.details.lang %}check-pass{% else %}check-fail{% endif %}">
+                HTML lang attribute
+              </li>
+              <li class="{% if data.technical.details.robots_txt_status == 200 %}check-pass{% else %}check-fail{% endif %}">
+                robots.txt accessible
+              </li>
+              <li class="{% if not data.technical.details.meta_refresh %}check-pass{% else %}check-fail{% endif %}">
+                No meta-refresh redirects
+              </li>
+            </ul>
+            {% if data.technical.issues %}
+              <ul class="issue-list" style="margin-top:.75rem">
+                {% for issue in data.technical.issues %}<li>{{ issue }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        </div>
+
+      </div><!-- /.detail-grid -->
+
+      <!-- ── CTA ──────────────────────────────────────────────────────── -->
+      <div class="report-cta">
+        <a href="/" class="btn btn--primary">&#x2B06; Analyse Another URL</a>
+      </div>
+
+    </div><!-- /.container -->
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 SEOAudit Dashboard &ndash; Free, open-source SEO analysis tool.</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

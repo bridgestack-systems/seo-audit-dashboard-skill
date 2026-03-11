@@ -1,0 +1,17 @@
+{
+  "skill": "SEO",
+  "name": "seo-audit-dashboard-skill",
+  "title": "SEO Audit Dashboard",
+  "description": "A comprehensive SEO analysis tool that crawls websites and generates detailed audit reports with actionable recommendations. Features on-page optimization analysis, technical SEO checks, and keyword density analysis in a clean dashboard interface.",
+  "tech_stack": [
+    "Python",
+    "Flask",
+    "BeautifulSoup4",
+    "requests",
+    "HTML/CSS",
+    "JavaScript",
+    "SQLite"
+  ],
+  "built_at": "2026-03-11T14:55:19.135643",
+  "built_by": "portfolio-agent"
+}
